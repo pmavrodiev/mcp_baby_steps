@@ -1,0 +1,1 @@
+- continue https://gofastmcp.com/clients/client#configuration-format
