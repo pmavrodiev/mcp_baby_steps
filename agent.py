@@ -1,25 +1,49 @@
-
 import asyncio
 from mcp_client import MCPClient
+from dotenv import load_dotenv
+import os
+
+load_dotenv()
+github_pat = os.environ["GITHUB_PAT"]
+
+
+config = {
+    "mcpServers": {
+        "simple": {            
+            "transport": "http", 
+            "url": "http://127.0.0.1:3333/mcp",
+        },
+        "github": {
+            "transport": "http",
+            "url": "https://api.githubcopilot.com/mcp/",
+            "headers": {
+                "Authorization": f"Bearer {github_pat}"
+            }
+        }
+    }
+}
 
 async def main():
 
-    async with MCPClient("http://127.0.0.1:3333/mcp") as client:
+    client = MCPClient(config)
 
+    async with client:
         await client.ping()
 
         tools = await client.list_tools()
         print("Tools:")
         for tool in tools:
-            print(tool)
+            print(f"Tool Name: {tool.name}")
+            print(f"Tool Title: {tool.title}")
+            print(f"Tool Desc: {tool.description}")
 
-        print("\nadd_numbers:", await client.call_tool(
-            "add_numbers",
+            # print(tool)
+
+        print("\nadd_numbers:", await client.call_tool("simple_add_numbers",
             {"a": 1, "b": 2}
         ))
 
-        print("\ncurrent_time:", await client.call_tool(
-            "current_time",
+        print("\ncurrent_time:", await client.call_tool("simple_current_time",
             {}
         ))
 
